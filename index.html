@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algorithm Escape Mission</title>
+  
+  <!-- React and ReactDOM CDNs -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel CDN for compiling JSX in browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased">
+
+  <div id="root"></div>
+
+  <!-- React Code with Inline SVG Icons (No Lucide dependency issues in Iframe) -->
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- SVG Icons ---
+    const HomeIcon = () => (
+      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    );
+    const BookIcon = () => (
+      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+    );
+    const ListIcon = () => (
+      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+    );
+    const GameIcon = () => (
+      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11 4a2 2 0 114 0v1a2 2 0 01-2 2H3a2 2 0 01-2-2V4a2 2 0 012-2h6a2 2 0 012 2v1zm4 11v4m0-4h4m-4 0a3 3 0 100-6 3 3 0 000 6z"/></svg>
+    );
+    const IdeaIcon = () => (
+      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 .364l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+    );
+    const ExternalIcon = () => (
+      <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+    );
+    const ZoomInIcon = () => (
+      <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+    );
+    const FullscreenIcon = () => (
+      <svg className="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4h4M4 16v4h4m8-4v4h-4m4-12V4h-4"/></svg>
+    );
+    const ExitFullscreenIcon = () => (
+      <svg className="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 4h4v4M4 20h4v-4m8 4h-4v-4m4-12h-4v4"/></svg>
+    );
+
+    const AssessmentIcon = () => (
+      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z"/>
+      </svg>
+    );
+    
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('home');
+      const [isFullscreen, setIsFullscreen] = useState(false);
+      const [isTheaterMode, setIsTheaterMode] = useState(false);
+      const [showTheaterNotice, setShowTheaterNotice] = useState(false);
+
+      // Listen for browser native escape/exit events from fullscreen
+      useEffect(() => {
+        const handleFullscreenChange = () => {
+          const nativeActive = !!document.fullscreenElement;
+          setIsFullscreen(nativeActive);
+          if (!nativeActive) {
+            setIsTheaterMode(false);
+          }
+        };
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      }, []);
+
+      const toggleFullscreen = () => {
+        const elem = document.documentElement;
+
+        if (!document.fullscreenElement && !isTheaterMode) {
+          // Attempt standard browser fullscreen API
+          elem.requestFullscreen()
+            .then(() => {
+              setIsFullscreen(true);
+              setIsTheaterMode(false);
+            })
+            .catch((err) => {
+              console.warn("Native fullscreen blocked by iframe sandbox, falling back to CSS Theater Mode.");
+              setIsTheaterMode(true);
+              setShowTheaterNotice(true);
+              // Auto-dismiss the notice banner after 5 seconds
+              setTimeout(() => {
+                setShowTheaterNotice(false);
+              }, 5000);
+            });
+        } else {
+          // Exit mode
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(err => console.log(err));
+          }
+          setIsFullscreen(false);
+          setIsTheaterMode(false);
+          setShowTheaterNotice(false);
+        }
+      };
+
+      // Helper to break out of Google Site sandbox completely in a secure, new tab
+      const openInNewTab = () => {
+        try {
+          const newWindow = window.open();
+          if (newWindow) {
+            newWindow.document.write(document.documentElement.outerHTML);
+            newWindow.document.close();
+          } else {
+            // Backup direct window navigation if pop-up blocked
+            window.parent.location.href = 'https://algorithmescaperoom.my.canva.site/';
+          }
+        } catch (e) {
+          // Fallback to the Canva game directly
+          window.open('https://algorithmescaperoom.my.canva.site/', '_blank');
+        }
+      };
+
+      const navLinks = [
+        { id: 'home', label: 'Home', icon: <HomeIcon /> },
+        { id: 'overview', label: 'DSKP, Objectives & Multimedia', icon: <BookIcon /> },
+        { id: 'flow', label: 'Lesson Flow', icon: <ListIcon /> },
+        { id: 'game', label: 'Interactive Game', icon: <GameIcon /> },
+        { id: 'theory', label: 'Pedagogy & Theory', icon: <IdeaIcon /> },
+        { id: 'assessment', label: 'Assessment', icon: <AssessmentIcon /> },
+      ];
+
+      // Dynamic Class Generator depending on active Display Modes
+      const containerClasses = `font-sans text-slate-800 flex flex-col justify-between transition-all duration-300 ${
+        isTheaterMode 
+          ? 'fixed inset-0 z-[99999] bg-slate-50 w-screen h-screen overflow-y-auto p-4' 
+          : 'min-h-screen bg-slate-50'
+      }`;
+
+      return (
+        <div id="app-container" className={containerClasses}>
+          <div>
+            {/* Fail-Safe Sandbox Notice Banner */}
+            {isTheaterMode && showTheaterNotice && (
+              <div className="bg-yellow-500 text-slate-950 px-4 py-3 text-center font-bold text-sm shadow-md animate-bounce flex items-center justify-center gap-2 relative z-[100000]">
+                <span>⚠️ Google Sites does not support Fullscreen. Please open in New Tab. </span>
+                <button 
+                  onClick={() => setShowTheaterNotice(false)} 
+                  className="bg-slate-900/20 hover:bg-slate-900/40 rounded px-2 py-0.5 text-xs ml-4"
+                >
+                  Tutup
+                </button>
+              </div>
+            )}
+
+            {/* Header */}
+            <header className="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+              <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl md:text-3xl font-bold text-blue-400">
+                    Lesson 3.1 Pseudocode and Flowchart Escape Mission
+                  </h1>
+                  <p className="text-sm text-slate-300 mt-1">Master Algorithms with Pseudocode and Flowcharts</p>
+                </div>
+                
+                {/* Fullscreen & Fail-safe Trigger Buttons */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={toggleFullscreen}
+                    className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition duration-200 flex items-center shadow"
+                    title={isTheaterMode ? "Exit Theater Mode" : "Expand Interface"}
+                  >
+                    {isFullscreen || isTheaterMode ? <ExitFullscreenIcon /> : <FullscreenIcon />}
+                    <span>{isFullscreen || isTheaterMode ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+                  </button>
+
+                  <button
+                    onClick={openInNewTab}
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold py-2.5 px-4 rounded-lg transition duration-200 flex items-center border border-slate-700 shadow"
+                    title="Buka dalam Tab Baru tanpa sekatan Google Sites"
+                  >
+                    <ExternalIcon />
+                    <span className="ml-1.5">Open In New Tab</span>
+                  </button>
+                </div>
+              </div>
+              
+              <nav className="bg-slate-800">
+                <div className="max-w-6xl mx-auto px-4 flex overflow-x-auto">
+                  {navLinks.map((link) => (
+                    <button
+                      key={link.id}
+                      onClick={() => setActiveTab(link.id)}
+                      className={`flex items-center px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
+                        activeTab === link.id
+                          ? 'bg-blue-600 text-white border-b-4 border-blue-400'
+                          : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+                      }`}
+                    >
+                      {link.icon}
+                      {link.label}
+                    </button>
+                  ))}
+                </div>
+              </nav>
+            </header>
+
+            {/* Main Content */}
+            <main className={`${isTheaterMode ? 'max-w-full px-2' : 'max-w-6xl mx-auto px-4'} py-8`}>
+              {activeTab === 'home' && <HomeTab setActiveTab={setActiveTab} />}
+              {activeTab === 'overview' && <OverviewTab />}
+              {activeTab === 'flow' && <LessonFlowTab />}
+              {activeTab === 'game' && <GameTab />}
+              {activeTab === 'theory' && <TheoryTab />}
+              {activeTab === 'assessment' && <AssessmentTab />}
+            </main>
+          </div>
+
+          <footer className="bg-slate-900 text-slate-400 py-8 text-center mt-6">
+            <p>Prepared by: Ong Kheng Huai & Mohd Khalid Zulfikar bin Lubain</p>
+            <p className="text-sm mt-2">KSSM Asas Sains Komputer Tingkatan 1 • Multimedia-Based Lesson Design</p>
+          </footer>
+        </div>
+      );
+    }
+
+    function HomeTab({ setActiveTab }) {
+      return (
+        <div className="space-y-8 animate-in fade-in duration-500">
+          {/* Main Hero Banner */}
+          <div className="bg-gradient-to-br from-blue-600 to-indigo-800 rounded-2xl p-8 md:p-12 text-white shadow-xl text-center md:text-left flex flex-col md:flex-row items-center gap-8">
+            <div className="flex-1">
+              <span className="bg-blue-500/50 border border-blue-400/30 text-yellow-300 text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full inline-block mb-3">
+                KSSM ASK FORM 1
+              </span>
+              <h2 className="text-3xl md:text-5xl font-extrabold mb-4 leading-tight">
+                Escape the Room with <span className="text-yellow-300">Logic.</span>
+              </h2>
+              <p className="text-lg md:text-xl text-blue-100 mb-6 max-w-2xl">
+                Pseudocode and Flowchart Escape Mission: Master computational structures, logic mapping, and algorithm formulation in a fun, immersive setting.
+              </p>
+              <button 
+                onClick={() => setActiveTab('game')}
+                className="bg-yellow-400 text-slate-900 font-extrabold px-8 py-4 rounded-xl hover:bg-yellow-300 transition duration-300 shadow-lg flex items-center justify-center md:justify-start"
+              >
+                Launch Game Escape Room
+              </button>
+            </div>
+          </div>
+
+          {/* Selected Topic & Short Lesson Overview Section */}
+          <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-slate-200">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="bg-blue-600 text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm">📋</span>
+              <h3 className="text-xl md:text-2xl font-bold text-slate-800">
+                Selected Topic & Lesson Overview
+              </h3>
+            </div>
+            
+            <div className="grid md:grid-cols-2 gap-8 mt-4">
+              <div className="space-y-4">
+                <div className="p-4 bg-slate-50 border-l-4 border-blue-500 rounded-r-lg">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">Topic / ASK Domain</span>
+                  <p className="text-slate-800 font-extrabold text-lg">Pseudocode and Flowchart (Carta Alir)</p>
+                </div>
+                <p className="text-slate-600 text-sm md:text-base leading-relaxed">
+                  This Form 1 KSSM Asas Sains Komputer (ASK) multimedia lesson package is aimed to bridge abstract logic gaps for lower secondary learners. By breaking down logical structures into relatable daily life scenarios, students learn to translate sequential and decision-based workflows into professional pseudocode and visual flowchart representations.
+                </p>
+              </div>
+
+              <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 flex flex-col justify-center space-y-4">
+                <h4 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Methodology & Student Experience:</h4>
+                <ul className="text-sm text-slate-600 space-y-2.5 list-none">
+                  <li className="flex items-start">
+                    <span className="text-blue-500 mr-2 font-bold">✔</span>
+                    <span><strong>Conceptual Visualization:</strong> Identify and define the 5 essential flowchart symbols with interactive graphic cards.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="text-blue-500 mr-2 font-bold">✔</span>
+                    <span><strong>Logical Analysis:</strong> Debug broken sequence pathways using familiar real-world scenarios.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="text-blue-500 mr-2 font-bold">✔</span>
+                    <span><strong>Active Gamification:</strong> Apply algorithm structures to escape puzzles in our integrated Canva-based Escape Room.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Target Specs Grid */}
+          <div className="grid md:grid-cols-3 gap-6">
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+              <h3 className="font-bold text-lg text-slate-800 mb-2">Target Learners</h3>
+              <p className="text-slate-600 text-sm">Form 1 students (KSSM ASK) who are developing abstract computational and logical thinking skills.</p>
+            </div>
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+              <h3 className="font-bold text-lg text-slate-800 mb-2">Prior Knowledge</h3>
+              <p className="text-slate-600 text-sm">Students already understand the concept of decomposition and breaking down problems into smaller steps.</p>
+            </div>
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+              <h3 className="font-bold text-lg text-slate-800 mb-2">Duration</h3>
+              <p className="text-slate-600 text-2xl font-bold text-blue-600 mt-2">30 Minutes</p>
+              <p className="text-sm text-slate-500">Intensive micro-lesson format.</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+
+    function InfographicImage({ src, alt, title, keypoints }) {
+      const [hasError, setHasError] = useState(false);
+      const [isOpen, setIsOpen] = useState(false);
+
+      return (
+        <div className="w-full">
+          {/* Main Display Box */}
+          <div className="bg-slate-100 border border-slate-200 rounded-xl overflow-hidden relative shadow-inner group">
+            {hasError ? (
+              <div className="p-8 min-h-[350px] flex flex-col justify-between bg-gradient-to-br from-slate-800 to-slate-950 text-white">
+                <div>
+                  <span className="bg-blue-500 text-xs uppercase tracking-widest font-black px-2.5 py-1 rounded">Visual Backup</span>
+                  <h4 className="text-xl font-bold text-yellow-300 mt-4">{title}</h4>
+                  <p className="text-slate-300 text-sm mt-2">Infografik ini memaparkan konsep kritikal untuk DSKP ASK Tingkatan 1.</p>
+                </div>
+                
+                <div className="my-6 bg-white/5 border border-white/10 rounded-lg p-4">
+                  <span className="text-xs text-slate-400 font-bold uppercase block mb-2">Isi Penting Infografik:</span>
+                  <ul className="space-y-1 text-sm text-slate-200 list-disc list-inside">
+                    {keypoints.map((kp, idx) => <li key={idx}>{kp}</li>)}
+                  </ul>
+                </div>
+
+              </div>
+            ) : (
+              <div className="relative">
+                <img 
+                  src={src} 
+                  alt={alt} 
+                  onError={() => setHasError(true)} 
+                  className="w-full object-contain cursor-zoom-in transition duration-300 hover:opacity-95"
+                  onClick={() => setIsOpen(true)}
+                />
+                <button 
+                  onClick={() => setIsOpen(true)}
+                  className="absolute bottom-4 right-4 bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-bold py-2 px-3.5 rounded-lg flex items-center backdrop-blur-sm transition opacity-0 group-hover:opacity-100"
+                >
+                  <ZoomInIcon />
+                  <span>Besarkan</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Zoom Modal / Lightbox */}
+          {isOpen && !hasError && (
+            <div className="fixed inset-0 bg-black/90 z-[999] flex flex-col justify-center items-center p-4 transition-all animate-in fade-in duration-300">
+              <button 
+                onClick={() => setIsOpen(false)}
+                className="absolute top-6 right-6 bg-white/10 hover:bg-white/20 text-white rounded-full p-2.5 transition focus:outline-none"
+                title="Tutup Skrin"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+              
+              <div className="max-w-6xl w-full max-h-[85vh] flex flex-col items-center">
+                <img src={src} alt={alt} className="max-w-full max-h-[75vh] object-contain rounded shadow-2xl" />
+                <p className="text-white text-lg font-bold mt-4 text-center">{title}</p>
+                <p className="text-slate-400 text-sm mt-1">Tekan di luar imej atau butang X untuk kembali</p>
+              </div>
+              <div className="absolute inset-0 -z-10" onClick={() => setIsOpen(false)}></div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function OverviewTab() {
+      const [selectedInfographic, setSelectedInfographic] = useState('lo1');
+
+      const infographicsData = {
+ 	 lo1: {
+    	src: 'https://drive.google.com/uc?export=view&id=1j3LCue44z8ZXk5AUOBwTKcqUkmFZwLGD',
+   	 alt: 'Introduction to Flowchart Symbols',
+   	 title: 'Introduction to Flowchart Symbols (LO1)',
+   	 keypoints: [
+     	 "Terminal (Start/End) represented by Oval shape.",
+     	 "Input/Output represented by Parallelogram to read input or produce output.",
+     	 "Process represented by Rectangle for calculations or activity.",
+     	 "Decision represented by Diamond to check for conditions set YES/NO.",
+    	  "Flow line represented by Arrow shape to show the direction of the flowchart."
+    	]
+ 	 },
+ 	 lo2: {
+  	  src: 'https://drive.google.com/uc?export=view&id=10srV9lutIrJL-h5uzFssR31fpNvJehkD',
+  	  alt: 'Lets Build Pseudocode',
+   	 title: 'Lets Build Pseudocode: Desk Lamp Scenario (LO2)',
+   	 keypoints: [
+   	   "Pseudocode Definition: Algorithm written in human language.",
+   	   "Main Keyword: START, INDENT, and END.",
+   	   "Control Structure (IF) to make decision with a set condition.",
+     	 "Problem visualisation by testing the desk lamp (Check plug, IF unplugged -> Plug it in)."
+   	 ]
+	  },
+	  lo3: {
+ 	   src: 'https://drive.google.com/uc?export=view&id=12XhLAOlmIVjcbCFk1rkCpxDCtOh6lJkJ',
+ 	   alt: 'Algorithm Universe: Lets Build Flowchart',
+ 	   title: 'Algorithm Universe: Logical Flow for testing the desk lamp (LO3)',
+  	  keypoints: [
+  	    "Visual representation for the process.",
+   	   "Step 1: Set condition (e.g., 'Is the plug connected?').",
+    	  "Step 2: Build the logic arrow connection.",
+    	  "Visualisation of control structure as well as logic branching (YES/NO)."
+   	 ]
+ 	 }
+	};
+
+      return (
+        <div className="space-y-8 animate-in fade-in duration-500">
+          
+          {/* Learning Objectives Section */}
+          <div className="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+            <h2 className="text-2xl font-bold text-slate-800 mb-6 border-b pb-4 flex items-center">
+              <span className="bg-blue-600 text-white w-8 h-8 rounded-lg flex items-center justify-center mr-3 text-sm">1</span>
+              Learning Objectives
+            </h2>
+            <ul className="space-y-4">
+              <li className="flex items-start">
+                <span className="text-green-500 mr-3 mt-1 text-xl">✔</span>
+                <span className="text-lg text-slate-700"><strong>LO1:</strong> Identify and define at least 5 standard flowchart symbols (Start/End, Input/Output, Process, Decision, Arrow) accurately.</span>
+              </li>
+              <li className="flex items-start">
+                <span className="text-green-500 mr-3 mt-1 text-xl">✔</span>
+                <span className="text-lg text-slate-700"><strong>LO2:</strong> Translate a given daily scenario into a structured pseudocode using proper keywords (e.g., MULA, JIKA, TAMAT).</span>
+              </li>
+              <li className="flex items-start">
+                <span className="text-green-500 mr-3 mt-1 text-xl">✔</span>
+                <span className="text-lg text-slate-700"><strong>LO3:</strong> Construct and draw a complete, logically sound flowchart to represent a linear or single-selection algorithm based on a given problem.</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Expanded DSKP Alignment Table */}
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="bg-slate-100 p-6 border-b border-slate-200">
+              <h2 className="text-2xl font-bold text-slate-800 flex items-center">
+                <span className="bg-blue-600 text-white w-8 h-8 rounded-lg flex items-center justify-center mr-3 text-sm">2</span>
+                DSKP Alignment Table
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[1000px]">
+                <thead>
+                  <tr className="bg-slate-50 text-slate-700 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                    <th className="p-4 border-r border-slate-200 w-[12%]">Content Standard</th>
+                    <th className="p-4 border-r border-slate-200 w-[18%]">Learning Standard</th>
+                    <th className="p-4 border-r border-slate-200 w-[18%]">Suggested Activity</th>
+                    <th className="p-4 border-r border-slate-200 w-[15%]">Evidence of Learning</th>
+                    <th className="p-4 border-r border-slate-200 w-[18%]">Proficiency Level</th>
+                    <th className="p-4 border-r border-slate-200 w-[11%]">Pedagogical Strategy</th>
+                    <th className="p-4 w-[13%]">Assessment Method</th>
+                  </tr>
+                </thead>
+                <tbody className="text-slate-700 align-top text-xs leading-relaxed">
+                  <tr className="hover:bg-slate-50/50 transition">
+                    <td className="p-4 border-b border-r border-slate-200 font-extrabold text-blue-700">
+                      3.1 Algorithm
+                    </td>
+                    <td className="p-4 border-b border-r border-slate-200 font-medium">
+                      3.1.1 Write pseudocode and draw multiple choice flowchart in problem solving.
+                    </td>
+                    <td className="p-4 border-b border-r border-slate-200 text-slate-600">
+                      Students complete a "Algorithm Escape Mission" digital game and a structured algorithm worksheet to solve real-world daily scenarios.
+                    </td>
+                    <td className="p-4 border-b border-r border-slate-200 text-slate-600 font-medium">
+                      Completed algorithm worksheet, digital interactive game score screenshot.
+                    </td>
+                    <td className="p-4 border-b border-r border-slate-200">
+                      <span className="inline-block bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-black text-[10px] mb-1.5 uppercase">
+                        TP6 Achievement
+                      </span>
+                      <p className="text-slate-600">
+                        <strong>TP6</strong> - Create a pseudocode and draw flowhart that involves multiple choices and repetition that can be used to develop an application.
+                      </p>
+                    </td>
+                    <td className="p-4 border-b border-r border-slate-200 text-slate-600 font-medium">
+                      Inquiry-Based Learning & Mastery Learning
+                    </td>
+                    <td className="p-4 border-b text-slate-600">
+                      Game Score, Peer-Checked Worksheet, and Teacher Checklist.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+	{/* Induction Video Section */}
+          <div className="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+            <h2 className="text-2xl font-bold text-slate-800 mb-2 flex items-center">
+              <span className="bg-blue-600 text-white w-8 h-8 rounded-lg flex items-center justify-center mr-3 text-sm">3</span>
+              Induction Video
+            </h2>
+            <p className="text-slate-500 text-sm mb-6">Watch the induction video to get started with the lesson.</p>
+            <a
+              href="https://drive.google.com/file/d/1_XfdMEcI00h9aFuCPXEghgayVd9r1K9y/view?usp=drive_link"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold py-3 px-6 rounded-xl transition duration-300 shadow"
+            >
+              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-6.586-3.796A1 1 0 007 8.232v7.536a1 1 0 001.166.964l6.586-3.796a1 1 0 000-1.728z"/><path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Watch Induction Video
+            </a>
+          </div>
+
+
+          {/* NEW INTEGRATED INFOGRAPHIC GALLERY SECTION */}
+          <div className="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+            <h2 className="text-2xl font-bold text-slate-800 mb-2 flex items-center">
+              <span className="bg-blue-600 text-white w-8 h-8 rounded-lg flex items-center justify-center mr-3 text-sm">4</span>
+              Multimedia Assets
+            </h2>
+            <p className="text-slate-500 text-sm mb-6">Click the link to get "Infographic!", "Slides!", and "Video!" to access the learning materials.</p>
+
+            {/* Selector Tabs */}
+            <div className="flex flex-wrap border-b border-slate-200 mb-6 gap-2">
+              <button
+                onClick={() => setSelectedInfographic('lo1')}
+                className={`py-3 px-5 text-sm font-bold transition-all rounded-t-lg border-b-2 ${
+                  selectedInfographic === 'lo1'
+                    ? 'border-blue-600 text-blue-600 bg-blue-50/50'
+                    : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                }`}
+              >
+                Infographic LO1 (Flowchart Symbols)
+              </button>
+              <button
+                onClick={() => setSelectedInfographic('lo2')}
+                className={`py-3 px-5 text-sm font-bold transition-all rounded-t-lg border-b-2 ${
+                  selectedInfographic === 'lo2'
+                    ? 'border-blue-600 text-blue-600 bg-blue-50/50'
+                    : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                }`}
+              >
+                Infographic LO2 (Lets Write Pseudocode)
+              </button>
+              <button
+                onClick={() => setSelectedInfographic('lo3')}
+                className={`py-3 px-5 text-sm font-bold transition-all rounded-t-lg border-b-2 ${
+                  selectedInfographic === 'lo3'
+                    ? 'border-blue-600 text-blue-600 bg-blue-50/50'
+                    : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                }`}
+              >
+                Infographic LO3 (Flowchart Universe)
+              </button>
+            </div>
+
+            {/* Display Infographic Component with relative source paths */}
+            <div className="space-y-4">
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                <div>
+                  <h3 className="font-bold text-lg text-slate-800">{infographicsData[selectedInfographic].title}</h3>
+                </div>
+                
+                {/* Visual indicator and resource card embedded within tab */}
+                <a
+                  href={`https://drive.google.com/file/d/${
+   		 selectedInfographic === 'lo1' ? '1j3LCue44z8ZXk5AUOBwTKcqUkmFZwLGD' :
+  		  selectedInfographic === 'lo2' ? '10srV9lutIrJL-h5uzFssR31fpNvJehkD' :
+  		  '12XhLAOlmIVjcbCFk1rkCpxDCtOh6lJkJ'
+		  }/view?usp=drive_link`}
+		  target="_blank"
+ 		 rel="noopener noreferrer"
+ 		 className="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold py-2 px-3 rounded-lg flex items-center justify-center border border-blue-200 transition"
+		>
+  		<span>Infographic!</span>
+  		<svg className="w-3.5 h-3.5 ml-1.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+		</a>
+
+                <a
+                 href={`https://drive.google.com/file/d/${
+   		 selectedInfographic === 'lo1' ? '1mcy1ndAqFLCKJBi0B9bPqKNmBS8SbMPf' :
+    		selectedInfographic === 'lo2' ? '1PUOsHr3IfNfKRma-Ny_ihzlo16Ia_2m9' :
+   		 '1Mu0s5_eP6DmPJYeo4yJ8ZuSUdKZ9AJUc'
+ 		 }/view?usp=drive_link`}
+ 		 target="_blank"
+ 		 rel="noopener noreferrer"
+  		className="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold py-2 px-3 rounded-lg flex items-center justify-center border border-blue-200 transition"
+		>
+  		<span>Slide!</span>
+  		<svg className="w-3.5 h-3.5 ml-1.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+		</a>
+
+                <a
+                  href={`https://drive.google.com/file/d/${
+    			selectedInfographic === 'lo1' ? '1DNoRwPZnfSykVNqogSd1EvB3fJC5RQYB' :
+    			selectedInfographic === 'lo2' ? '1iQkwZNtQFDEnvZh5KSMBNVXgSIukl2ET' :
+    			'11XzB97ODtyetaAE_dvPjejXX7-XBJc6P'
+  			}/view?usp=drive_link`}
+  			target="_blank"
+  			rel="noopener noreferrer"
+  			className="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold py-2 px-3 rounded-lg flex items-center justify-center border border-blue-200 transition"
+			>
+  		<span>Video!</span>
+  		<svg className="w-3.5 h-3.5 ml-1.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+		</a>
+              </div>
+
+              <InfographicImage 
+                src={infographicsData[selectedInfographic].src} 
+                alt={infographicsData[selectedInfographic].alt}
+                title={infographicsData[selectedInfographic].title}
+                keypoints={infographicsData[selectedInfographic].keypoints}
+              />
+            </div>
+          </div>
+
+        </div>
+      );
+    }
+
+    function LessonFlowTab() {
+      const flowSteps = [
+        { title: "Set Induction", desc: "Teacher presents a funny, broken real-world scenario (e.g., trying to drink water without opening the bottle first) to encourage inquiry on sequence.", color: "bg-purple-500" },
+        { title: "Concept Introduction", desc: "Multimedia video and infographics introduce standard symbols (Oval, Parallelogram, Rectangle, Diamond) and pseudocode keywords (MULA, TAMAT).", color: "bg-blue-500" },
+        { title: "Guided Activity", desc: "Teacher works with students to trace a simple pseudocode and flowchart step-by-step using a digital whiteboard.", color: "bg-cyan-500" },
+        { title: "Interactive Game", desc: "Students play the 'Algorithm Escape Mission' game to practice rearranging scattered flowchart blocks under a timer.", color: "bg-yellow-500" },
+        { title: "Assessment Activity", desc: "Students independently solve a new scenario worksheet and take a quick concept check quiz.", color: "bg-green-500" },
+        { title: "Closure", desc: "Students complete a 3-minute exit ticket summarizing how flowcharts prevent logical errors.", color: "bg-slate-500" }
+      ];
+
+      return (
+        <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
+          <h2 className="text-3xl font-bold text-center text-slate-800 mb-10 pt-4">Step-by-Step Lesson Flow</h2>
+          <div className="relative border-l-4 border-slate-200 ml-4 md:ml-8 space-y-10">
+            {flowSteps.map((step, index) => (
+              <div key={index} className="relative pl-8 md:pl-12">
+                <div className={`absolute -left-[14px] top-1 w-6 h-6 rounded-full border-4 border-white shadow-sm ${step.color}`}></div>
+                <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 block">Step {index + 1}</span>
+                  <h3 className="text-xl font-bold text-slate-800 mb-2">{step.title}</h3>
+                  <p className="text-slate-600">{step.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function TheoryTab() {
+      return (
+        <div className="space-y-8 animate-in fade-in duration-500">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <h2 className="text-3xl font-bold text-slate-800 mb-4">Pedagogical Justification</h2>
+            <p className="text-slate-600">The lesson design is grounded in active learning strategies and multimedia learning theories to minimize cognitive overload.</p>
+          </div>
+
+                    {/* Pedagogical Model & Theory Header */}
+          <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-slate-200">
+            <h3 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 flex items-center">
+              <span className="bg-blue-600 text-white w-8 h-8 rounded-lg flex items-center justify-center mr-3 text-sm">💡</span>
+              Pedagogical Framework & Teaching Model
+            </h3>
+            <div className="space-y-6">
+              <div className="p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
+                <span className="text-xs font-black uppercase tracking-wider text-blue-600 block mb-1">Selected Teaching Model</span>
+                <p className="text-slate-800 font-bold text-base md:text-lg">Inquiry-Based Learning combined with Mastery Learning.</p>
+              </div>
+              
+              <div className="grid md:grid-cols-2 gap-6 mt-4">
+                <div className="p-5 bg-slate-50 border border-slate-100 rounded-xl">
+                  <h4 className="font-bold text-slate-800 text-base mb-2 flex items-center">
+                    <span className="text-blue-500 mr-2">🔍</span> Inquiry-Based Learning
+                  </h4>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Algorithms can feel abstract. By prompting students to investigate logic or everyday scenarios, they actively discover why sequence and logic matter.
+                  </p>
+                </div>
+                
+                <div className="p-5 bg-slate-50 border border-slate-100 rounded-xl">
+                  <h4 className="font-bold text-slate-800 text-base mb-2 flex items-center">
+                    <span className="text-purple-500 mr-2">🎯</span> Mastery Learning
+                  </h4>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Since logic structures form the foundation of coding, step-by-step masteries of symbols and pseudocode syntax ensure students don't face cognitive overload later.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="bg-white rounded-xl shadow-sm border-t-4 border-t-blue-500 overflow-hidden">
+              <div className="p-6 bg-slate-50 border-b">
+                <h3 className="text-xl font-bold text-slate-800">Mayer’s Multimedia Learning Theory</h3>
+              </div>
+              <div className="p-6 space-y-6">
+                <div>
+                  <h4 className="font-bold text-blue-700 mb-1">✔ Signalling Principle</h4>
+                  <p className="text-sm text-slate-600">Bright highlights and color-coded arrows are used on the flowchart shapes to emphasize how control flows.</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-blue-700 mb-1">✔ Segmenting Principle</h4>
+                  <p className="text-sm text-slate-600">The lesson splits algorithms into two micro-lessons: Part 1 for text-based Pseudocode, and Part 2 for visual Flowcharts.</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-blue-700 mb-1">✔ Spatial Contiguity Principle</h4>
+                  <p className="text-sm text-slate-600">Text explanations of processes are placed directly inside or right next to their corresponding flowchart symbols.</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm border-t-4 border-t-purple-500 overflow-hidden">
+              <div className="p-6 bg-slate-50 border-b">
+                <h3 className="text-xl font-bold text-slate-800">Cognitive Load Theory</h3>
+              </div>
+              <div className="p-6 space-y-6">
+                <div>
+                  <h4 className="font-bold text-purple-700 mb-1">✔ Intrinsic Load</h4>
+                  <p className="text-sm text-slate-600">Controlled by breaking down a large scenario into individual standalone steps.</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-purple-700 mb-1">✔ Extraneous Load</h4>
+                  <p className="text-sm text-slate-600">Reduced by building a clean layout free from distracting animations, background music, or irrelevant graphics.</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-purple-700 mb-1">✔ Germane Load</h4>
+                  <p className="text-sm text-slate-600">Enhanced by incorporating instant-feedback mechanisms in the interactive game.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function GameTab() {
+          return (
+            <div className="max-w-5xl mx-auto animate-in fade-in duration-500 space-y-6">
+              <div className="bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-700 text-white flex flex-col">
+                
+                {/* Tab Game Info Header */}
+                <div className="p-6 bg-slate-800 border-b border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div>
+                    <h2 className="text-2xl font-black text-yellow-400 tracking-wider uppercase">Algorithm Escape Room</h2>
+                    <p className="text-slate-400 text-sm mt-1">Form 1: Pseudocode and Flowchart Interactive Challenge</p>
+                  </div>
+                  <a 
+                    href="https://algorithmescaperoom.my.canva.site/" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold py-2.5 px-4 rounded-lg flex items-center transition duration-300 self-stretch sm:self-auto justify-center"
+                  >
+                    <span>Open The Game!</span>
+                    <ExternalIcon />
+                  </a>
+                </div>
+              </div>
+
+              {/* Game Description Grid */}
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                  <h3 className="font-bold text-slate-900 mb-2 flex items-center"><span className="mr-2">📜</span> Game Rules</h3>
+                  <p className="text-sm text-slate-600">Escape the virtual room before the timer runs out by solving logic puzzles correctly.</p>
+                </div>
+                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                  <h3 className="font-bold text-slate-900 mb-2 flex items-center"><span className="mr-2">⚙️</span> Game Mechanics</h3>
+                  <p className="text-sm text-slate-600">Features a countdown timer, mission-based progression, and logic-based puzzles.</p>
+                </div>
+                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                  <h3 className="font-bold text-slate-900 mb-2 flex items-center"><span className="mr-2">❤️</span> Feedback Mechanism</h3>
+                  <p className="text-sm text-slate-600">Uses a lives system: you lose 1 heart for every incorrect answer, providing immediate corrective feedback.</p>
+                </div>
+                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                  <h3 className="font-bold text-slate-900 mb-2 flex items-center"><span className="mr-2">🏆</span> Evidence of Learning</h3>
+                  <p className="text-sm text-slate-600">Successful escape from the room by answering all algorithm questions correctly.</p>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+    function AssessmentTab() {
+          return (
+            <div className="max-w-6xl mx-auto animate-in fade-in duration-500">
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="bg-slate-100 p-6 border-b border-slate-200">
+                  <h2 className="text-2xl font-bold text-slate-800">
+                    Assessment Quiz
+                  </h2>
+                  <p className="text-slate-600 mt-2">
+                    Complete the assessment to evaluate your understanding of
+                    pseudocode and flowcharts.
+                  </p>
+                </div>
+
+                <div className="p-4">
+                  <iframe
+                    src="https://docs.google.com/forms/d/e/1FAIpQLSfXrCHmvWDN6BtRUA2cxtZl1DAvNYDeHWRXsrsu5OSt_HPq2w/viewform?embedded=true"
+                    width="100%"
+                    height="1200"
+                    frameBorder="0"
+                    marginHeight="0"
+                    marginWidth="0"
+                    className="rounded-lg"
+                  >
+                    Loading…
+                  </iframe>
+                </div>
+
+                <div className="p-4 border-t border-slate-200 bg-slate-50">
+                  <a
+                    href="https://docs.google.com/forms/d/e/1FAIpQLSfXrCHmvWDN6BtRUA2cxtZl1DAvNYDeHWRXsrsu5OSt_HPq2w/viewform"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold transition"
+                  >
+                    Open Assessment in New Tab
+                    <ExternalIcon />
+                  </a>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+    // Render App
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
